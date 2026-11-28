@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 
-$bundledVersion = [version]'1.0.5'
+$bundledVersion = [version]'1.0.6'
 $releaseRoot = 'https://github.com/PRC1978/social_democracy_alternate_history_chinese/releases'
 $cache = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SDAAH-zh\updates'
 $archiveFiles = @('patch.ps1', 'common.ps1', 'steam-1.5.0-zh.delta.gz')
