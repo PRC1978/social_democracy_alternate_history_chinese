@@ -1,6 +1,6 @@
 # 社会民主主义：架空历史 · Steam 简体中文补丁
 
-适用于 Windows Steam 版《Social Democracy: An Alternate History》**1.5.0**，Steam Build ID **25972762**。包括中文界面、剧情、卡牌和事件文本。新版部分文本由离线机器翻译补齐，后期事件和结局尚未逐条校对。
+适用于 Windows Steam 版《Social Democracy: An Alternate History》**1.5.0**，Steam Build ID **25972762**。包括中文界面、剧情、卡牌和事件文本。已对照英文校对难度设置、侧栏、民调、选举结果、党派资料及部分事件。部分剧情仍沿用离线机翻，后期事件和结局尚未逐条校对。
 
 ## 安装
 
