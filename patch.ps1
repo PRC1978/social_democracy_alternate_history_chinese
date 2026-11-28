@@ -6,9 +6,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $originalHash = 'e90c4338be1e6e0d084d3cff5438519c18745633b4e65340f6df7fa8b97400e3'
-$localizedHash = '6a6393a0c13c98ceded5d75d33d24dd51adfc1dae8d0d05d2cd23a0450fb3191'
-$deltaHash = '791bd92e71f46043e40644f966d81d41747efdfffb0043f9195e4bd6ad43b3ca'
-$expectedSize = 115650905L
+$localizedHash = 'bd7c54087236cde34d9cea46638708a8b993ab59a37b0df3699bad6407e0dbc1'
+$deltaHash = '7804852bb6b80b395b5c0a843403afaef0228d3cfa0e0ff783bb324588d1cbec'
+$expectedSize = 115654565L
 
 function Get-Sha256([string] $Path) {
     $sha256 = [Security.Cryptography.SHA256]::Create()
@@ -116,8 +116,11 @@ try {
     $archive = (Get-Item -LiteralPath $archive).FullName
     $backup = Join-Path (Split-Path -Parent $archive) 'app.asar.zh-original'
     $currentHash = Get-Sha256 $archive
-    $previousPatchHash = 'c259990677ad9c811e327737be068498c43d3ac2754102b67beeef1424c62361'
-    $upgrade = $currentHash -eq $previousPatchHash
+    $previousPatchHashes = @(
+        'c259990677ad9c811e327737be068498c43d3ac2754102b67beeef1424c62361',
+        '6a6393a0c13c98ceded5d75d33d24dd51adfc1dae8d0d05d2cd23a0450fb3191'
+    )
+    $upgrade = $currentHash -in $previousPatchHashes
     $backupMatches = (Test-Path -LiteralPath $backup -PathType Leaf) -and (Get-Sha256 $backup) -eq $originalHash
     if ($Restore -and $currentHash -eq $originalHash) {
         Write-Host '当前已是 Steam 原版。'
