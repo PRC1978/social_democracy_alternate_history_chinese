@@ -6,9 +6,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $originalHash = 'e90c4338be1e6e0d084d3cff5438519c18745633b4e65340f6df7fa8b97400e3'
-$localizedHash = 'c259990677ad9c811e327737be068498c43d3ac2754102b67beeef1424c62361'
-$deltaHash = 'd71c55a74cb21e5668f6d00fd98e57c9a920ef53b4414c8f9596e6291082c41f'
-$expectedSize = 115651104L
+$localizedHash = '6a6393a0c13c98ceded5d75d33d24dd51adfc1dae8d0d05d2cd23a0450fb3191'
+$deltaHash = '791bd92e71f46043e40644f966d81d41747efdfffb0043f9195e4bd6ad43b3ca'
+$expectedSize = 115650905L
 
 function Get-Sha256([string] $Path) {
     $sha256 = [Security.Cryptography.SHA256]::Create()
@@ -116,6 +116,9 @@ try {
     $archive = (Get-Item -LiteralPath $archive).FullName
     $backup = Join-Path (Split-Path -Parent $archive) 'app.asar.zh-original'
     $currentHash = Get-Sha256 $archive
+    $previousPatchHash = 'c259990677ad9c811e327737be068498c43d3ac2754102b67beeef1424c62361'
+    $upgrade = $currentHash -eq $previousPatchHash
+    $backupMatches = (Test-Path -LiteralPath $backup -PathType Leaf) -and (Get-Sha256 $backup) -eq $originalHash
     if ($Restore -and $currentHash -eq $originalHash) {
         Write-Host '当前已是 Steam 原版。'
         exit 0
@@ -124,14 +127,19 @@ try {
         Write-Host '简体中文补丁已安装。'
         exit 0
     }
-    if ($Restore -and ($currentHash -ne $localizedHash -or -not (Test-Path -LiteralPath $backup -PathType Leaf) -or
-            (Get-Sha256 $backup) -ne $originalHash)) {
+    if ($Restore -and (($currentHash -ne $localizedHash -and -not $upgrade) -or -not $backupMatches)) {
         throw '当前版本或备份与补丁不匹配。可以通过 Steam 验证游戏文件完整性来恢复。'
     }
-    if (-not $Restore -and $currentHash -ne $originalHash) {
+    if (-not $Restore -and $upgrade -and -not $backupMatches) {
+        throw '发现旧版汉化，但没有匹配的原版备份。请在 Steam 验证游戏文件完整性，然后重新运行安装。'
+    }
+    if (-not $Restore -and $currentHash -ne $originalHash -and -not $upgrade) {
         throw '当前资源包与 Windows Steam 1.5.0（Build 25972762）不匹配。'
     }
-    if (Get-Process -Name 'social_democracy_alternate_history' -ErrorAction SilentlyContinue) {
+    $gameExe = Join-Path (Split-Path -Parent (Split-Path -Parent $archive)) 'social_democracy_alternate_history.exe'
+    $runningGame = Get-Process -Name 'social_democracy_alternate_history' -ErrorAction SilentlyContinue |
+        Where-Object { -not $_.Path -or $_.Path -eq $gameExe }
+    if ($runningGame) {
         throw '请先关闭游戏，再运行补丁。'
     }
 
@@ -150,7 +158,8 @@ try {
             if ((Test-Path -LiteralPath $backup) -and (Get-Sha256 $backup) -ne $originalHash) {
                 throw '游戏目录中已有不匹配的备份。请先把该备份移出游戏目录。'
             }
-            Expand-Patch $archive $delta $temp
+            $patchSource = if ($upgrade) { $backup } else { $archive }
+            Expand-Patch $patchSource $delta $temp
             if ((Get-Sha256 $temp) -ne $localizedHash) { throw '生成的中文资源包校验失败。' }
             if (-not (Test-Path -LiteralPath $backup)) {
                 [IO.File]::Copy($archive, $backupTemp)
