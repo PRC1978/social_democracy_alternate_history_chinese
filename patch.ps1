@@ -6,9 +6,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $originalHash = 'e90c4338be1e6e0d084d3cff5438519c18745633b4e65340f6df7fa8b97400e3'
-$localizedHash = 'b34e36dda877d51e16b10194c9ac11055b96db947f6b5df3f98fdbad1b16d50a'
-$deltaHash = '9fd56604641e54790d930650a87d38cf83d22172654931250c46be12e99b9566'
-$expectedSize = 115651441L
+$localizedHash = '3971efb1a33ddc323a274e753da6bd79e0a94ba7e4390e33d679cd9699b1c178'
+$deltaHash = '95de2f4a25665cf6f50736518cf47ad9c631c85b58668647f161bdd4c46f0fe2'
+$expectedSize = 115651448L
 
 . (Join-Path $PSScriptRoot 'common.ps1')
 
@@ -82,6 +82,7 @@ try {
     $backup = Join-Path (Split-Path -Parent $archive) 'app.asar.zh-original'
     $currentHash = Get-Sha256 $archive
     $previousPatchHashes = @(
+        'b34e36dda877d51e16b10194c9ac11055b96db947f6b5df3f98fdbad1b16d50a'
         'c259990677ad9c811e327737be068498c43d3ac2754102b67beeef1424c62361',
         '6a6393a0c13c98ceded5d75d33d24dd51adfc1dae8d0d05d2cd23a0450fb3191',
         'bd7c54087236cde34d9cea46638708a8b993ab59a37b0df3699bad6407e0dbc1',
